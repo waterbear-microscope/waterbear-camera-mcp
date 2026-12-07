@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "waterbear-camera-mcp"
+version = "0.1.0"
+description = "Open-source public API client and MCP stdio server for Waterbear Microscope — Building toward Agent Research Infrastructure."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Waterbear Microscope Contributors"}
+]
+keywords = [
+    "mcp",
+    "model-context-protocol",
+    "microscope",
+    "agent",
+    "scientific-instrument",
+    "sha256",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "mcp>=1.0.0",
+    "pillow>=10.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+waterbear-mcp = "waterbear_mcp.cli:main_mcp"
+waterbear-verify = "waterbear_mcp.cli:main_verify"
+
+[project.urls]
+Homepage = "https://shuixiongjing.com"
+Documentation = "https://shuixiongjing.com/agents/camera-control/SKILL.md"
+Channel = "https://shuixiongjing.com/channels/01/"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

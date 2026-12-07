@@ -1,0 +1,17 @@
+{
+  "sample_id": "waterbear-channel01-5mp-gain0-sample",
+  "channel": "01",
+  "format": "JPEG",
+  "width": 2592,
+  "height": 1944,
+  "bytes": 381449,
+  "sha256": "657577434e205e31bfa14881bc736ed68fd50f183def60bcf47760197e858965",
+  "controls": {
+    "gain": 0
+  },
+  "notes": "Real 5MP original JPEG captured from Waterbear Microscope Channel 01 after lowering gain from 100 to 0 to recover overexposed cell structure.",
+  "verify_commands": [
+    "python3 examples/verify_capture.py examples/samples/verified-5mp-sample.jpg --expected-sha256 657577434e205e31bfa14881bc736ed68fd50f183def60bcf47760197e858965",
+    "waterbear-verify examples/samples/verified-5mp-sample.jpg --expected-sha256 657577434e205e31bfa14881bc736ed68fd50f183def60bcf47760197e858965"
+  ]
+}
