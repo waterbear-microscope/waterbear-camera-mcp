@@ -1,22 +1,68 @@
 #!/usr/bin/env python3
-"""Zero-dependency (stdlib-only) verifier for Waterbear 5MP JPEG captures."""
+"""Zero-dependency (stdlib-only) integrity verifier for Waterbear 5MP JPEG captures.
+
+Verification boundaries:
+1. Without Pillow, this script validates JPEG SOI/SOF frame markers and 2592x1944
+   dimensions (full pixel decoding requires Pillow's Image.verify()).
+2. Local SHA-256 matching proves byte integrity against a reference digest or
+   /api/control/capture response.
+3. Physical optical acquisition is attested by Waterbear Microscope's live
+   server-side capture workflow, not by offline hashing alone.
+"""
 
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import os
+import re
+import stat
 import struct
 import sys
 from pathlib import Path
 
 EXPECTED_SIZE = (2592, 1944)
+MAX_JPEG_BYTES = 16 * 1024 * 1024
+SHA256_HEX_PATTERN = re.compile(r"^[0-9a-fA-F]{64}$")
 SOF_MARKERS = frozenset(
     {
         0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7,
         0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF,
     }
 )
+
+
+def read_regular_jpeg_bounded(file_path: Path, *, max_bytes: int = MAX_JPEG_BYTES) -> bytes:
+    """Safely read a regular non-symlink file with strict upper byte bounds."""
+    st_l = os.lstat(file_path)
+    if stat.S_ISLNK(st_l.st_mode):
+        raise ValueError("Refusing to read symbolic link.")
+    if not stat.S_ISREG(st_l.st_mode):
+        raise ValueError("Refusing to read non-regular file (directory, FIFO, device, or socket).")
+    if st_l.st_size > max_bytes:
+        raise ValueError(f"File exceeds maximum allowed size ({max_bytes} bytes).")
+
+    open_flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    fd = os.open(file_path, open_flags)
+    try:
+        st_f = os.fstat(fd)
+        if not stat.S_ISREG(st_f.st_mode):
+            raise ValueError("Refusing to read non-regular file.")
+        if (st_l.st_dev, st_l.st_ino) != (st_f.st_dev, st_f.st_ino):
+            raise ValueError("File changed during open; aborting read.")
+        if st_f.st_size > max_bytes:
+            raise ValueError(f"File exceeds maximum allowed size ({max_bytes} bytes).")
+        with os.fdopen(fd, "rb") as handle:
+            fd = -1
+            data = handle.read(max_bytes + 1)
+    finally:
+        if fd >= 0:
+            os.close(fd)
+
+    if len(data) > max_bytes:
+        raise ValueError(f"File exceeds maximum allowed size ({max_bytes} bytes).")
+    return data
 
 
 def read_jpeg_dimensions(data: bytes) -> tuple[int, int]:
@@ -60,9 +106,20 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    expected_sha256: str | None = None
+    if args.expected_sha256 is not None:
+        if not SHA256_HEX_PATTERN.fullmatch(args.expected_sha256):
+            print(
+                "VERIFICATION FAILED: Invalid --expected-sha256; "
+                "must be a 64-character hexadecimal string.",
+                file=sys.stderr,
+            )
+            return 1
+        expected_sha256 = args.expected_sha256.lower()
+
     file_path = Path(args.path)
     try:
-        data = file_path.read_bytes()
+        data = read_regular_jpeg_bounded(file_path, max_bytes=MAX_JPEG_BYTES)
         width, height = read_jpeg_dimensions(data)
     except (OSError, ValueError) as exc:
         print(f"VERIFICATION FAILED: {exc}", file=sys.stderr)
@@ -77,15 +134,13 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     digest = hashlib.sha256(data).hexdigest()
-    if args.expected_sha256 is not None:
-        expected = args.expected_sha256.strip().lower()
-        if digest != expected:
-            print(
-                f"VERIFICATION FAILED: SHA-256 mismatch "
-                f"(expected {expected}, got {digest})",
-                file=sys.stderr,
-            )
-            return 1
+    if expected_sha256 is not None and digest != expected_sha256:
+        print(
+            f"VERIFICATION FAILED: SHA-256 mismatch "
+            f"(expected {expected_sha256}, got {digest})",
+            file=sys.stderr,
+        )
+        return 1
 
     print(
         json.dumps(

@@ -4,9 +4,12 @@
 from __future__ import annotations
 
 import os
+import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
-from waterbear_mcp import WaterbearClient, WaterbearError
+from waterbear_mcp import WaterbearClient, WaterbearError, redact_key
+from waterbear_mcp.server import get_controlled_output_dir, write_capture_exclusive
 
 
 def main() -> int:
@@ -20,10 +23,12 @@ def main() -> int:
     if state.get("state") not in {"READY", "LEASED"}:
         raise WaterbearError(f"Camera unavailable (state={state.get('state')!r}).")
 
-    joined = False
+    attempted_join = False
     try:
+        attempted_join = True
         turn = client.wait_for_active_turn(timeout=90.0)
-        joined = turn.get("phase") == "active"
+        if turn.get("phase") != "active":
+            raise WaterbearError("No active turn acquired.")
 
         active_state = client.status()
         if active_state.get("state") != "LEASED":
@@ -47,16 +52,31 @@ def main() -> int:
                 print(f"Updated gain: {current_gain} -> {target_gain}")
 
         verified = client.capture(verify=True)
-        out_path = Path("waterbear-original.jpg")
-        out_path.write_bytes(verified.jpeg_bytes)
+        out_dir: Path = get_controlled_output_dir()
+        ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        filename = f"capture_{ts}_{verified.sha256[:12]}.jpg"
+        saved_path = write_capture_exclusive(out_dir, filename, verified.jpeg_bytes)
         print(
-            f"Saved {out_path} ({verified.width}x{verified.height}, "
+            f"Saved {saved_path} ({verified.width}x{verified.height}, "
             f"{len(verified.jpeg_bytes)} bytes, sha256={verified.sha256})"
         )
     finally:
-        if joined:
-            client.leave_queue()
-            print("Released exclusive turn (phase=idle).")
+        if attempted_join:
+            try:
+                release = client.leave_queue()
+                if release.get("phase") == "idle":
+                    print("Released exclusive turn (phase=idle).")
+                else:
+                    print(
+                        "WARNING: 租约释放未确认 (lease release unconfirmed); "
+                        "allow the current turn to expire before joining again.",
+                        file=sys.stderr,
+                    )
+            except Exception as exc:
+                print(
+                    f"WARNING: 租约释放未确认 (lease release unconfirmed): {redact_key(str(exc))}",
+                    file=sys.stderr,
+                )
 
     return 0
 

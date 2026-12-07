@@ -34,8 +34,8 @@ Official open-source MCP `stdio` server for **Waterbear Microscope** — *Buildi
 3. `waterbear_queue_status` — 查询当前排队阶段（`queued` / `active` / `idle`）。
 4. `waterbear_leave_queue` — 释放独占租约并恢复默认参数（遇瞬时 502/503/504 自动重试一次）。
 5. `waterbear_set_parameter` — 在独占租约内调节光学参数（如 `gain`、`exposure_time_absolute`）并校验回读值。
-6. `waterbear_capture_original` — 抓拍 5MP（`2592×1944`）原图 JPEG，执行严格 Base64 解码、分辨率检查与 SHA-256 核验，可选保存至本地路径。
-7. `waterbear_verify_jpeg` — 离线核验本地 JPEG 文件的格式、`2592×1944` 分辨率及 SHA-256 指纹。
+6. `waterbear_capture_original` — 抓拍 5MP（`2592×1944`）原图 JPEG，执行严格 Base64 解码、分辨率检查与 SHA-256 核验，排他写入受控输出目录（`WATERBEAR_OUTPUT_DIR` 或 `./waterbear_captures`），支持可选安全前缀 `filename_prefix`（`^[A-Za-z0-9_-]{1,40}$`）。
+7. `waterbear_verify_jpeg` — 离线核验受控目录（`WATERBEAR_OUTPUT_DIR`、`examples/samples` 或 `WATERBEAR_ALLOWED_VERIFY_DIRS`）内本地 JPEG 文件的格式、`2592×1944` 分辨率及 SHA-256 摘要。
 
 ---
 
@@ -77,3 +77,7 @@ Official open-source MCP `stdio` server for **Waterbear Microscope** — *Buildi
 | 变量名 | 必填 | 说明 |
 | :--- | :--- | :--- |
 | `WATERBEAR_AGENT_KEY` | 在线操控必填（离线校验工具无需） | 在水熊镜 Channel 01 场次内生成的 `m0k_...` 场次绑定密钥，请勿写入代码或日志。 |
+| `WATERBEAR_OUTPUT_DIR` | 可选 | 受控抓拍输出目录（默认当前工作目录下的 `./waterbear_captures`）。 |
+| `WATERBEAR_ALLOWED_VERIFY_DIRS` | 可选 | 额外允许 `waterbear_verify_jpeg` 校验的目录列表（以系统路径分隔符分隔）。 |
+
+> **发布打包提醒**：打包或上传平台时请仅从 `git archive` 或已跟踪文件生成发布包，切勿直接整包上传工作目录。

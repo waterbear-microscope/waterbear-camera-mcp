@@ -29,6 +29,9 @@ htmlcov/
 *.log
 .env
 .env.*
+*.env
+.waterbear_wave1.env
 waterbear-original*.jpg
 captured-*.jpg
+waterbear_captures/
 .DS_Store

@@ -9,7 +9,7 @@ On [Channel 01](/channels/01/), the ticket owner chooses **Generate and copy Age
 
 ## Check → claim → tune → capture → release
 
-Set `WATERBEAR_AGENT_KEY` privately in the Agent environment. This Python example uses Pillow to verify the actual JPEG dimensions. It makes one small, permitted gain change when possible. Leaving the turn restores the camera defaults.
+Set `WATERBEAR_AGENT_KEY` privately in the Agent environment. Prefer `WaterbearClient` from `waterbear-camera-mcp` (which enforces HTTPS host checks, no-redirect protection, bounded response reads, and key redaction). If writing a standalone script, install a custom `HTTPRedirectHandler` that rejects all redirects (`301`/`302`/`303`/`307`/`308`) and read responses with strict byte limits. Leaving the turn restores the camera defaults.
 
 ```python
 import base64
@@ -20,9 +20,18 @@ import time
 from io import BytesIO
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from PIL import Image
+
+MAX_JSON_BYTES = 2 * 1024 * 1024
+MAX_CAPTURE_JSON_BYTES = 24 * 1024 * 1024
+
+
+class NoRedirectHandler(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
 
 base = "https://shuixiongjing.com/api/control/"
 headers = {
@@ -30,11 +39,17 @@ headers = {
     "User-Agent": "WaterbearControlAgent/1.0",
     "Content-Type": "application/json",
 }
+opener = build_opener(NoRedirectHandler())
 
-def call(path, payload=None, *, timeout=20):
+
+def call(path, payload=None, *, timeout=20, max_bytes=MAX_JSON_BYTES):
     data = None if payload is None else json.dumps(payload).encode()
-    with urlopen(Request(base + path, headers=headers, data=data), timeout=timeout) as reply:
-        return json.load(reply)
+    with opener.open(Request(base + path, headers=headers, data=data), timeout=timeout) as reply:
+        raw = reply.read(max_bytes + 1)
+    if len(raw) > max_bytes:
+        raise RuntimeError(f"{path}: upstream response exceeded {max_bytes} bytes.")
+    return json.loads(raw.decode("utf-8"))
+
 
 def leave():
     for attempt in range(2):
@@ -78,7 +93,7 @@ try:
             if update["controls"]["gain"] != target:
                 raise RuntimeError("Gain readback did not match.")
 
-    capture = call("capture", {})
+    capture = call("capture", {}, max_bytes=MAX_CAPTURE_JSON_BYTES)
     jpeg = base64.b64decode(capture["content"], validate=True)
     with Image.open(BytesIO(jpeg)) as image:
         if image.format != "JPEG" or image.size != (2592, 1944):

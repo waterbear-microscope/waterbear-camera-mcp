@@ -6,13 +6,17 @@ import argparse
 import json
 import sys
 
-from .client import WaterbearError, verify_jpeg_file
+from .client import WaterbearError, redact_key, validate_sha256_hex, verify_jpeg_file
 from .server import run_mcp_server
 
 
 def main_mcp() -> int:
     """Start the Waterbear Microscope MCP stdio server."""
-    run_mcp_server()
+    try:
+        run_mcp_server()
+    except Exception as exc:
+        print(f"MCP SERVER FAILED: {redact_key(str(exc))}", file=sys.stderr)
+        return 1
     return 0
 
 
@@ -30,11 +34,16 @@ def main_verify(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     try:
-        digest, width, height, nbytes = verify_jpeg_file(
-            args.path, expected_sha256=args.expected_sha256
+        expected = (
+            validate_sha256_hex(args.expected_sha256)
+            if args.expected_sha256 is not None
+            else None
         )
-    except (OSError, WaterbearError) as exc:
-        print(f"VERIFICATION FAILED: {exc}", file=sys.stderr)
+        digest, width, height, nbytes = verify_jpeg_file(
+            args.path, expected_sha256=expected
+        )
+    except Exception as exc:
+        print(f"VERIFICATION FAILED: {redact_key(str(exc))}", file=sys.stderr)
         return 1
 
     print(

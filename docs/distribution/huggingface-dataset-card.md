@@ -30,7 +30,7 @@ Each image in this dataset is an original `2592×1944` JPEG returned by `/api/co
 - **Controls**: `gain = 0` (lowered from `100` to recover overexposed cell structure)
 - **SHA-256**: `657577434e205e31bfa14881bc736ed68fd50f183def60bcf47760197e858965`
 
-## Cryptographic Verification (Real-Instrument Fingerprint)
+## Reference Sample Integrity Verification (参考样本完整性核验)
 
 Every sample can be independently verified with zero third-party dependencies using [`examples/verify_capture.py`](../../examples/verify_capture.py) or `waterbear-verify`:
 
@@ -40,9 +40,12 @@ python3 examples/verify_capture.py \
   --expected-sha256 657577434e205e31bfa14881bc736ed68fd50f183def60bcf47760197e858965
 ```
 
-Verification checks:
-1. Valid JPEG SOI/SOF frame headers with exact `2592×1944` pixel dimensions.
-2. Exact SHA-256 digest match over raw JPEG bytes (identical to the `/api/control/capture` `sha256` field).
+Verification boundaries:
+1. Without Pillow, the standalone script checks JPEG SOI/SOF frame markers and exact `2592×1944` pixel dimensions (full pixel decode validation requires Pillow's `Image.verify()`).
+2. Local SHA-256 matching proves byte-for-byte integrity against the published reference digest or `/api/control/capture` API response.
+3. Authenticity of physical optical acquisition is attested by Waterbear Microscope's live server-side capture workflow, not by offline hashing alone.
+
+> **Publishing Note**: When packaging or uploading to Hugging Face, always export from `git archive` or tracked files only—never upload the raw working directory directly.
 
 ## Capability Boundaries & Acquisition Protocol
 

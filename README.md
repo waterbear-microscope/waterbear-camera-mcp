@@ -13,7 +13,7 @@ Waterbear Microscope exposes a real optical microscope to external AI agents via
 - **`waterbear_mcp.client`**: Lightweight public API client reading `WATERBEAR_AGENT_KEY` from the environment, with automatic key redaction in logs/errors, transient 502/503/504 retry on lease release, and strict Base64 + SHA-256 + `2592×1944` JPEG verification.
 - **`waterbear_mcp.server`**: Standard MCP `stdio` server (`waterbear-mcp`) compatible with Claude Desktop, Cursor, Codex, and ModelScope MCP Plaza.
 - **`waterbear_mcp.cli`**: CLI entrypoints (`waterbear-mcp` and `waterbear-verify`).
-- **Real 5MP Verified Sample**: [`examples/samples/verified-5mp-sample.jpg`](examples/samples/verified-5mp-sample.jpg) and [`examples/verify_capture.py`](examples/verify_capture.py) for zero-dependency cryptographic verification.
+- **Reference Sample Verification**: [`examples/samples/verified-5mp-sample.jpg`](examples/samples/verified-5mp-sample.jpg) and [`examples/verify_capture.py`](examples/verify_capture.py) for zero-dependency integrity verification.
 
 ## Capability Boundaries
 
@@ -32,7 +32,9 @@ Or run directly with `uvx` / `python -m waterbear_mcp.server`.
 
 ## Quick Start
 
-### 1. Verify the Included 5MP Real Sample (No Key Required)
+### 1. Reference Sample Integrity Verification (No Key Required)
+
+The standalone script checks JPEG SOI/SOF markers and `2592×1944` dimensions (full pixel decode verification requires Pillow's `Image.verify()`). Matching the SHA-256 proves byte integrity against the reference sample or API response; physical acquisition is attested by Waterbear Microscope's live server-side capture workflow rather than offline hashing alone.
 
 ```bash
 python3 examples/verify_capture.py \
@@ -73,8 +75,8 @@ Set `WATERBEAR_AGENT_KEY` privately in your MCP client config (obtained from Cha
 | `waterbear_queue_status` | Poll current queue turn phase (`queued`, `active`, or `idle`). |
 | `waterbear_leave_queue` | Release the active turn (`leave`) and restore defaults (auto-retries transient 502/503/504 once). |
 | `waterbear_set_parameter` | Set an optical parameter (e.g. `gain`) within `control_specs` bounds and verify readback. |
-| `waterbear_capture_original` | Capture a 5MP (`2592×1944`) original JPEG, verify Base64 + SHA-256 + dimensions, and optionally save to disk. |
-| `waterbear_verify_jpeg` | Offline verification of a local JPEG file's format, `2592×1944` size, and SHA-256 digest. |
+| `waterbear_capture_original` | Capture a 5MP (`2592×1944`) original JPEG, verify Base64 + SHA-256 + dimensions, and write exclusively into `WATERBEAR_OUTPUT_DIR` (default `./waterbear_captures`) with optional `filename_prefix` (`^[A-Za-z0-9_-]{1,40}$`). |
+| `waterbear_verify_jpeg` | Offline verification of a local JPEG file inside allowed directories (`WATERBEAR_OUTPUT_DIR`, `examples/samples`, `WATERBEAR_ALLOWED_VERIFY_DIRS`): checks format, `2592×1944` size, and SHA-256 digest. |
 
 ### 4. Run the Python Example
 
@@ -88,7 +90,7 @@ python3 examples/basic_gain_capture.py
 All automated tests run strictly offline against local HTTP/transport mocks without touching any live microscope lease:
 
 ```bash
-python3 -m unittest discover -s tests -v
+PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests -v
 ```
 
 ## License
