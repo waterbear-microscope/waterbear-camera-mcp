@@ -3,7 +3,7 @@
 ## One-line Entry (for Science / Hardware / Research section)
 
 ```markdown
-- [waterbear-camera-mcp](https://github.com/<your-org>/waterbear-camera-mcp) 🔬 - Official MCP stdio server for [Waterbear Microscope](https://shuixiongjing.com), enabling AI agents to queue for exclusive ~60s optical parameter control (`gain`, `exposure_time_absolute`) and capture SHA-256 verified 5MP (`2592×1944`) original JPEGs.
+- [waterbear-camera-mcp](https://github.com/waterbear-microscope/waterbear-camera-mcp) 🔬 - Official MCP stdio server for [Waterbear Microscope](https://shuixiongjing.com), enabling AI agents to queue for exclusive ~60s optical parameter control (`gain`, `exposure_time_absolute`) and capture SHA-256 verified 5MP (`2592×1944`) original JPEGs.
 ```
 
 ## PR Description Draft
@@ -11,7 +11,7 @@
 **Title**: `Add waterbear-camera-mcp (Waterbear Microscope optical control server)`
 
 **Body**:
-- **Repository**: `https://github.com/<your-org>/waterbear-camera-mcp`
+- **Repository**: `https://github.com/waterbear-microscope/waterbear-camera-mcp`
 - **Category**: Science & Research / Hardware Control
 - **Transport**: Standard MCP `stdio` (`waterbear-mcp`)
 - **Positioning**: Building toward Agent Research Infrastructure
