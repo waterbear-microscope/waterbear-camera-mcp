@@ -24,9 +24,26 @@
 
 ## 安装
 
+这个包还没有发布到 PyPI。在发布说明写出包名可用之前，不要运行 `uvx waterbear-camera-mcp`。
+
+下面两条命令已在 2026-12-09 对这个仓库实测通过。它们只启动本地 stdio 服务；在调用需要 `WATERBEAR_AGENT_KEY` 的工具之前，不会连接显微镜。
+
+克隆后安装：
+
 ```bash
-pip install -e .
+git clone https://github.com/waterbear-microscope/waterbear-camera-mcp
+cd waterbear-camera-mcp
+python3 -m pip install -e .
+waterbear-mcp
 ```
+
+不检出目录，直接从 GitHub 安装：
+
+```bash
+uvx --from git+https://github.com/waterbear-microscope/waterbear-camera-mcp waterbear-mcp
+```
+
+`waterbear-mcp` 通过标准输入输出提供 MCP。关闭标准输入后进程退出。没有 `--help` 页面。
 
 ## 快速开始
 

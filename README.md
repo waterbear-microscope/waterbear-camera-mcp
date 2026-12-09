@@ -1,5 +1,7 @@
 # Waterbear Microscope Camera MCP (`waterbear-camera-mcp`)
 
+<!-- mcp-name: io.github.waterbear-microscope/waterbear-camera-mcp -->
+
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 **Building toward Agent Research Infrastructure** — Open-source public API client, standard MCP `stdio` server, and SHA-256 verification toolkit for [Waterbear Microscope](https://shuixiongjing.com).
@@ -24,11 +26,26 @@ Waterbear Microscope exposes a real optical microscope to external AI agents via
 
 ## Installation
 
+This package is not on PyPI yet. Do not run `uvx waterbear-camera-mcp` until a release notice says the name is published.
+
+These two commands were run successfully against this repository on 2026-12-09. Both start the local stdio server. They do not contact the microscope until a tool that needs `WATERBEAR_AGENT_KEY` is called.
+
+Clone and install:
+
 ```bash
-pip install -e .
+git clone https://github.com/waterbear-microscope/waterbear-camera-mcp
+cd waterbear-camera-mcp
+python3 -m pip install -e .
+waterbear-mcp
 ```
 
-Or run directly with `uvx` / `python -m waterbear_mcp.server`.
+Or install from GitHub without a checkout:
+
+```bash
+uvx --from git+https://github.com/waterbear-microscope/waterbear-camera-mcp waterbear-mcp
+```
+
+`waterbear-mcp` speaks MCP on stdin and stdout. Closing stdin stops it. There is no `--help` screen.
 
 ## Quick Start
 
