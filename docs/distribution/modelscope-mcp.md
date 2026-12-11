@@ -41,13 +41,18 @@ Official open-source MCP `stdio` server for **Waterbear Microscope** — *Buildi
 
 ## 5. MCP JSON 配置模板
 
-### 方式 A：通过 `pip` 安装后启动
+从 PyPI 启动：
+
+```bash
+uvx waterbear-camera-mcp
+```
 
 ```json
 {
   "mcpServers": {
     "waterbear-microscope": {
-      "command": "waterbear-mcp",
+      "command": "uvx",
+      "args": ["waterbear-camera-mcp"],
       "env": {
         "WATERBEAR_AGENT_KEY": "m0k_your_session_key_here"
       }
@@ -56,14 +61,13 @@ Official open-source MCP `stdio` server for **Waterbear Microscope** — *Buildi
 }
 ```
 
-### 方式 B：通过 `uvx` 免预装启动（发布到 PyPI 后）
+可选：本地安装后使用已有入口 `waterbear-mcp`（与 `waterbear-camera-mcp` 指向同一函数）。
 
 ```json
 {
   "mcpServers": {
     "waterbear-microscope": {
-      "command": "uvx",
-      "args": ["waterbear-camera-mcp"],
+      "command": "waterbear-mcp",
       "env": {
         "WATERBEAR_AGENT_KEY": "m0k_your_session_key_here"
       }

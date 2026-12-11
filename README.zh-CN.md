@@ -12,7 +12,7 @@
 
 - **`waterbear_mcp.client`**：轻量级公网 API 客户端，从环境变量 `WATERBEAR_AGENT_KEY` 读取密钥，日志与报错自动脱敏，支持 `leave` 瞬时 502/503/504 自动重试，以及严格 Base64 + SHA-256 + `2592×1944` JPEG 校验。
 - **`waterbear_mcp.server`**：标准 MCP `stdio` 服务端（`waterbear-mcp`），可直接接入 Claude Desktop、Cursor、Codex 与魔搭（ModelScope）MCP 广场。
-- **`waterbear_mcp.cli`**：命令行工具（`waterbear-mcp` 启动服务；`waterbear-verify` 校验原图 SHA-256）。
+- **`waterbear_mcp.cli`**：命令行工具（`waterbear-camera-mcp` 与 `waterbear-mcp` 启动服务；`waterbear-verify` 校验原图 SHA-256）。
 - **参考样本完整性核验**：[`examples/samples/verified-5mp-sample.jpg`](examples/samples/verified-5mp-sample.jpg) 与零第三方依赖的 [`examples/verify_capture.py`](examples/verify_capture.py)。
 
 ## 能力边界说明
@@ -24,26 +24,11 @@
 
 ## 安装
 
-这个包还没有发布到 PyPI。在发布说明写出包名可用之前，不要运行 `uvx waterbear-camera-mcp`。
-
-下面两条命令已在 2026-12-09 对这个仓库实测通过。它们只启动本地 stdio 服务；在调用需要 `WATERBEAR_AGENT_KEY` 的工具之前，不会连接显微镜。
-
-克隆后安装：
-
 ```bash
-git clone https://github.com/waterbear-microscope/waterbear-camera-mcp
-cd waterbear-camera-mcp
-python3 -m pip install -e .
-waterbear-mcp
+uvx waterbear-camera-mcp
 ```
 
-不检出目录，直接从 GitHub 安装：
-
-```bash
-uvx --from git+https://github.com/waterbear-microscope/waterbear-camera-mcp waterbear-mcp
-```
-
-`waterbear-mcp` 通过标准输入输出提供 MCP。关闭标准输入后进程退出。没有 `--help` 页面。
+`waterbear-camera-mcp` 通过标准输入输出提供 MCP。关闭标准输入后进程退出。没有 `--help` 页面。在调用需要 `WATERBEAR_AGENT_KEY` 的工具之前，不会连接显微镜。本地安装后，同一个服务也可以用 `waterbear-mcp` 启动。
 
 ## 快速开始
 
@@ -72,7 +57,8 @@ waterbear-verify examples/samples/verified-5mp-sample.jpg \
 {
   "mcpServers": {
     "waterbear-microscope": {
-      "command": "waterbear-mcp",
+      "command": "uvx",
+      "args": ["waterbear-camera-mcp"],
       "env": {
         "WATERBEAR_AGENT_KEY": "m0k_your_session_key_here"
       }
@@ -100,7 +86,16 @@ export WATERBEAR_AGENT_KEY="m0k_your_session_key_here"
 python3 examples/basic_gain_capture.py
 ```
 
-## 本地测试（纯 Mock，不触发真机租约）
+## 本地开发与测试（纯 Mock，不触发真机租约）
+
+可选的源码检出：
+
+```bash
+git clone https://github.com/waterbear-microscope/waterbear-camera-mcp
+cd waterbear-camera-mcp
+python3 -m pip install -e .
+waterbear-camera-mcp
+```
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests -v

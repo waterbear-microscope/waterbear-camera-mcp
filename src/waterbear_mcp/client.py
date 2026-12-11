@@ -24,7 +24,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 BASE_URL = "https://shuixiongjing.com/api/control/"
 CAPTURE_SIZE = (2592, 1944)
-DEFAULT_USER_AGENT = "WaterbearCameraMCP/0.1.0"
+DEFAULT_USER_AGENT = "WaterbearCameraMCP/0.1.1"
 DEFAULT_ALLOWED_HOSTS = frozenset({"shuixiongjing.com"})
 LOCALHOST_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 

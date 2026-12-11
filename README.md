@@ -14,7 +14,7 @@ Waterbear Microscope exposes a real optical microscope to external AI agents via
 
 - **`waterbear_mcp.client`**: Lightweight public API client reading `WATERBEAR_AGENT_KEY` from the environment, with automatic key redaction in logs/errors, transient 502/503/504 retry on lease release, and strict Base64 + SHA-256 + `2592×1944` JPEG verification.
 - **`waterbear_mcp.server`**: Standard MCP `stdio` server (`waterbear-mcp`) compatible with Claude Desktop, Cursor, Codex, and ModelScope MCP Plaza.
-- **`waterbear_mcp.cli`**: CLI entrypoints (`waterbear-mcp` and `waterbear-verify`).
+- **`waterbear_mcp.cli`**: CLI entrypoints (`waterbear-camera-mcp`, `waterbear-mcp`, and `waterbear-verify`).
 - **Reference Sample Verification**: [`examples/samples/verified-5mp-sample.jpg`](examples/samples/verified-5mp-sample.jpg) and [`examples/verify_capture.py`](examples/verify_capture.py) for zero-dependency integrity verification.
 
 ## Capability Boundaries
@@ -26,26 +26,11 @@ Waterbear Microscope exposes a real optical microscope to external AI agents via
 
 ## Installation
 
-This package is not on PyPI yet. Do not run `uvx waterbear-camera-mcp` until a release notice says the name is published.
-
-These two commands were run successfully against this repository on 2026-12-09. Both start the local stdio server. They do not contact the microscope until a tool that needs `WATERBEAR_AGENT_KEY` is called.
-
-Clone and install:
-
 ```bash
-git clone https://github.com/waterbear-microscope/waterbear-camera-mcp
-cd waterbear-camera-mcp
-python3 -m pip install -e .
-waterbear-mcp
+uvx waterbear-camera-mcp
 ```
 
-Or install from GitHub without a checkout:
-
-```bash
-uvx --from git+https://github.com/waterbear-microscope/waterbear-camera-mcp waterbear-mcp
-```
-
-`waterbear-mcp` speaks MCP on stdin and stdout. Closing stdin stops it. There is no `--help` screen.
+`waterbear-camera-mcp` speaks MCP on stdin and stdout. Closing stdin stops it. There is no `--help` screen. It does not contact the microscope until a tool that needs `WATERBEAR_AGENT_KEY` is called. A local install provides the same server as `waterbear-mcp`.
 
 ## Quick Start
 
@@ -74,7 +59,8 @@ Set `WATERBEAR_AGENT_KEY` privately in your MCP client config (obtained from Cha
 {
   "mcpServers": {
     "waterbear-microscope": {
-      "command": "waterbear-mcp",
+      "command": "uvx",
+      "args": ["waterbear-camera-mcp"],
       "env": {
         "WATERBEAR_AGENT_KEY": "m0k_your_session_key_here"
       }
@@ -103,6 +89,15 @@ python3 examples/basic_gain_capture.py
 ```
 
 ## Development & Mock Testing
+
+Optional checkout for local development:
+
+```bash
+git clone https://github.com/waterbear-microscope/waterbear-camera-mcp
+cd waterbear-camera-mcp
+python3 -m pip install -e .
+waterbear-camera-mcp
+```
 
 All automated tests run strictly offline against local HTTP/transport mocks without touching any live microscope lease:
 

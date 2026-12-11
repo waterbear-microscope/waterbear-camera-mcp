@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "waterbear-camera-mcp"
-version = "0.1.0"
+version = "0.1.1"
 description = "Open-source public API client and MCP stdio server for Waterbear Microscope — Building toward Agent Research Infrastructure."
 readme = "README.md"
 license = "MIT"
@@ -41,6 +41,7 @@ dev = [
 ]
 
 [project.scripts]
+waterbear-camera-mcp = "waterbear_mcp.cli:main_mcp"
 waterbear-mcp = "waterbear_mcp.cli:main_mcp"
 waterbear-verify = "waterbear_mcp.cli:main_verify"
 
